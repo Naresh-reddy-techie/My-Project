@@ -1,0 +1,43 @@
+{% extends "admin_dashboard/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+  <h3 class="mb-4">Add New Delivery Hub</h3>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="POST" novalidate>
+    {% csrf_token %}
+    <div class="mb-3">
+      {{ form.name.label_tag }}
+      {{ form.name }}
+      {{ form.name.errors }}
+    </div>
+    <div class="mb-3">
+      {{ form.latitude.label_tag }}
+      {{ form.latitude }}
+      {{ form.latitude.errors }}
+    </div>
+    <div class="mb-3">
+      {{ form.longitude.label_tag }}
+      {{ form.longitude }}
+      {{ form.longitude.errors }}
+    </div>
+    <div class="mb-3">
+      {{ form.max_delivery_radius_km.label_tag }}
+      {{ form.max_delivery_radius_km }}
+      {{ form.max_delivery_radius_km.errors }}
+    </div>
+    <button type="submit" class="btn btn-success">
+      <i class="bi bi-plus-circle me-1"></i> Add Hub
+    </button>
+    <a href="{% url 'list_delivery_hubs' %}" class="btn btn-secondary ms-2">Back to List</a>
+  </form>
+
+</div>
+{% endblock %}

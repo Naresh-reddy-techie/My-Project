@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Delete Address - FreshFarm</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bs-primary: #2e7d32;
+      --bs-secondary: #81c784;
+      --bs-success: #4caf50;
+      --bs-danger: #d32f2f;
+    }
+    body {
+      background-color: #f9fff9;
+      color: #2e7d32;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .navbar {
+      background-color: var(--bs-primary);
+    }
+    .navbar-brand, .nav-link {
+      color: #dcedc8 !important;
+      font-weight: 600;
+    }
+    .nav-link:hover {
+      color: #a5d6a7 !important;
+    }
+    .btn-danger {
+      background-color: var(--bs-danger);
+      border-color: var(--bs-danger);
+    }
+    .btn-danger:hover {
+      background-color: #9a0007;
+      border-color: #9a0007;
+    }
+    footer {
+      background-color: var(--bs-primary);
+      color: #dcedc8;
+      padding: 1rem 0;
+      text-align: center;
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="/">FreshFarm</a>
+      <div class="d-flex">
+        <a href="{% url 'address_list' %}" class="btn btn-outline-light">Back to Addresses</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container mt-4">
+    <h2 class="mb-4 text-danger">Confirm Delete</h2>
+    <p>Are you sure you want to delete this address?</p>
+    <p><strong>{{ address.address_line_1 }}, {{ address.city }}</strong></p>
+
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, Delete</button>
+      <a href="{% url 'address_list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+    </form>
+  </main>
+
+  <footer>
+    &copy; {{ now.year }} FreshFarm - Directly from farmers to your table
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>My Profile - Nature Cart</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+
+    <style>
+        body {
+            background: #f0f8f5;
+            font-family: 'Poppins', sans-serif;
+            color: #344d41;
+            padding: 40px 0;
+        }
+
+        .profile-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            padding: 35px 40px;
+            border-left: 6px solid #4caf50;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 2.1rem;
+            color: #2e7d32;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e1e9e5;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #3a5a40;
+        }
+
+        .info-value {
+            color: #555d4a;
+            max-width: 60%;
+            text-align: right;
+            word-wrap: break-word;
+        }
+
+        .edit-btn {
+            display: block;
+            margin: 35px auto 0 auto;
+            background-color: #4caf50;
+            color: white;
+            font-weight: 600;
+            padding: 12px 0;
+            border-radius: 8px;
+            text-align: center;
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+        }
+
+        .edit-btn:hover {
+            background-color: #388e3c;
+            text-decoration: none;
+        }
+
+        @media (max-width: 480px) {
+            .info-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .info-value {
+                max-width: 100%;
+                text-align: left;
+                margin-top: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="profile-wrapper">
+    <h1>My Profile</h1>
+
+    <div class="profile-info">
+        <div class="info-row">
+            <div class="info-label">Username</div>
+            <div class="info-value">{{ user.username }}</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">Email</div>
+            <div class="info-value">{{ user.email }}</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">Phone Number</div>
+            <div class="info-value">{{ profile.phone_number }}</div>
+        </div>
+    
+        
+    </div>
+
+    <a href="{% url 'manage_profile' %}" class="edit-btn">Edit Profile</a>
+    <a href="{% url 'public_dashboard' %}" class="btn-black"><< Back>></a>
+</div>
+
+<!-- Bootstrap Bundle JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% if messages %}
+  <div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="messageModalLabel" aria-hidden="true" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        {% with messages.0 as message %}
+          <div class="modal-header bg-{{ message.tags }}">
+            <h5 class="modal-title text-dark" id="messageModalLabel">
+              {% if message.tags == 'success' %}Success
+              {% elif message.tags == 'error' %}Error
+              {% else %}Notice
+              {% endif %}
+            </h5>
+            <button type="button" class="btn-close btn-close-dark" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        {% endwith %}
+        <div class="modal-body">
+          <ul class="mb-0">
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var messageModal = new bootstrap.Modal(document.getElementById('messageModal'));
+      messageModal.show();
+
+      // Auto-close after 5 seconds, comment out if you want manual close only
+      setTimeout(function () {
+        messageModal.hide();
+      }, 5000);
+    });
+  </script>
+{% endif %}
+</body>
+</html>

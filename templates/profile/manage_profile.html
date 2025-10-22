@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Profile - Nature Cart</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(to right, #e6f9ec, #f4fff7);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .profile-container {
+            max-width: 650px;
+            background: #ffffff;
+            margin: 70px auto;
+            padding: 40px 35px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 128, 0, 0.15);
+            border-left: 6px solid #28a745;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 1.8rem;
+            color: #2e7d32;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #2e7d32;
+        }
+
+        .form-control {
+            border-radius: 6px;
+            border: 1px solid #cdeccd;
+        }
+
+        .form-control:focus {
+            border-color: #66bb6a;
+            box-shadow: 0 0 0 0.15rem rgba(102, 187, 106, 0.25);
+        }
+
+        .btn-green {
+            background-color: #28a745;
+            color: white;
+            font-weight: 600;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+
+        .btn-green:hover {
+            background-color: #218838;
+        }
+
+        .btn-red {
+            background-color: #f5882fcc;
+            color: white;
+            font-weight: 250;
+            padding: 4px 10px;
+            border: none;
+            border-radius: 3px;
+            margin-top: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-red:hover {
+            background-color: #c82333;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        @media (max-width: 576px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn-red {
+                margin-top: 10px;
+                width: 100%;
+            }
+
+            .btn-green {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="profile-container">
+        <div class="title">Manage Your Profile</div>
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="id_phone_number" class="form-label">Phone Number</label>
+                {{ form.phone_number }}
+            </div>
+
+          
+
+            
+
+            <div class="action-buttons mt-4">
+                <button type="submit" class="btn-green">Save Profile</button>
+                <a href="{% url 'public_dashboard' %}" class="btn-red">&laquo; Back</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bootstrap Bundle JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% if messages %}
+  <div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="messageModalLabel" aria-hidden="true" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        {% with messages.0 as message %}
+          <div class="modal-header bg-{{ message.tags }}">
+            <h5 class="modal-title text-dark" id="messageModalLabel">
+              {% if message.tags == 'success' %}Success
+              {% elif message.tags == 'error' %}Error
+              {% else %}Notice
+              {% endif %}
+            </h5>
+            <button type="button" class="btn-close btn-close-dark" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        {% endwith %}
+        <div class="modal-body">
+          <ul class="mb-0">
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var messageModal = new bootstrap.Modal(document.getElementById('messageModal'));
+      messageModal.show();
+
+      // Auto-close after 5 seconds, comment out if you want manual close only
+      setTimeout(function () {
+        messageModal.hide();
+      }, 5000);
+    });
+  </script>
+{% endif %}
+</body>
+</html>

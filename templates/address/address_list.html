@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Addresses - FreshFarm</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bs-primary: #2e7d32;
+      --bs-secondary: #81c784;
+      --bs-success: #4caf50;
+      --bs-danger: #d32f2f;
+    }
+    body {
+      background-color: #f9fff9;
+      color: #2e7d32;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .navbar {
+      background-color: var(--bs-primary);
+    }
+    .navbar-brand, .nav-link {
+      color: #dcedc8 !important;
+      font-weight: 600;
+    }
+    .nav-link:hover {
+      color: #a5d6a7 !important;
+    }
+    .btn-primary {
+      background-color: var(--bs-success);
+      border-color: var(--bs-success);
+    }
+    .btn-primary:hover {
+      background-color: #388e3c;
+      border-color: #388e3c;
+    }
+    .table thead {
+      background-color: var(--bs-secondary);
+      color: #1b5e20;
+    }
+    .badge-success {
+      background-color: var(--bs-success);
+      color: white;
+    }
+    footer {
+      background-color: var(--bs-primary);
+      color: #dcedc8;
+      padding: 1rem 0;
+      text-align: center;
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="/">FreshFarm</a>
+      <div class="d-flex">
+        <a href="{% url 'address_create' %}" class="btn btn-success">+ Add New Address</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container mt-4">
+    <h2 class="mb-4">My Addresses</h2>
+
+    {% if addresses %}
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Full Name</th>
+          <th>Address</th>
+          <th>City</th>
+          <th>State</th>
+          <th>Country</th>
+          <th>Pin</th>
+          <th>Default</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for address in addresses %}
+        <tr>
+          <td>{{address.full_name}}</td>
+          <td>{{ address.address_line_1 }}{% if address.address_line_2 %}, {{ address.address_line_2 }}{% endif %}</td>
+          <td>{{ address.city }}</td>
+          <td>{{ address.state }}</td>
+          <td>{{ address.country }}</td>
+          <td>{{ address.pincode }}</td>
+          <td>{% if address.is_default %}<span class="badge bg-success">Default</span>{% endif %}</td>
+          <td>
+            <a href="{% url 'address_update' address.pk %}" class="btn btn-sm btn-outline-success me-1">Edit</a>
+            <a href="{% url 'address_delete' address.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>No addresses found. Start by adding one!</p>
+    {% endif %}
+  </main>
+
+  <footer>
+    &copy; {{ now.year }} FreshFarm - Directly from farmers to your table
+  </footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+{% if messages %}
+  <div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="messageModalLabel" aria-hidden="true" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        {% with messages.0 as message %}
+          <div class="modal-header bg-{{ message.tags }}">
+            <h5 class="modal-title text-dark" id="messageModalLabel">
+              {% if message.tags == 'success' %}Success
+              {% elif message.tags == 'error' %}Error
+              {% else %}Notice
+              {% endif %}
+            </h5>
+            <button type="button" class="btn-close btn-close-dark" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        {% endwith %}
+        <div class="modal-body">
+          <ul class="mb-0">
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var messageModal = new bootstrap.Modal(document.getElementById('messageModal'));
+      messageModal.show();
+
+      // Auto-close after 5 seconds, comment out if you want manual close only
+      setTimeout(function () {
+        messageModal.hide();
+      }, 5000);
+    });
+  </script>
+{% endif %}
+
+
+</body>
+</html>

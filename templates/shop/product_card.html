@@ -1,0 +1,160 @@
+<div class="product-card" data-category="{{ product.category.slug }}">
+  {% if product.product_images.all %}
+    <div id="carousel{{ product.id }}" class="carousel slide" data-bs-ride="carousel" style="max-width: 300px; margin: auto;">
+      <div class="carousel-inner" style="height: 150px;">
+        {% for image in product.product_images.all|slice:":4" %}
+          <div class="carousel-item {% if forloop.first %}active{% endif %}">
+            <img src="{{ image.image.url }}" alt="{{ product.name }}" class="d-block w-100 zoomable-img" style="height: 150px; object-fit: contain;">
+          </div>
+        {% endfor %}
+      </div>
+      
+      {% if product.product_images.count > 4 %}
+        <button class="carousel-control-prev" type="button" data-bs-target="#carousel{{ product.id }}" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carousel{{ product.id }}" data-bs-slide="next">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Next</span>
+        </button>
+      {% endif %}
+    </div>
+  {% else %}
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image zoomable-img" style="max-width: 300px; height: 150px; object-fit: contain;" />
+    {% else %}
+      <div class="product-image placeholder" style="max-width: 300px; height: 150px; background: #ddd;"></div>
+    {% endif %}
+  {% endif %}
+
+  <div class="product-content">
+    <h3 class="product-title">{{ product.name }}</h3>
+    <p class="product-desc" data-full-text="{{ product.description|escape }}">
+      {{ product.description|truncatechars:100 }}
+    </p>
+    <button class="read-more-btn hidden" aria-label="Read more about {{ product.name }}">Read more</button>
+    <div class="product-price">{{ product.size }} - ₹{{ product.price }}</div>
+    <a href="{% url 'buy_now' product.id %}" class="btn-buy btn btn-success {% if not product.stock_available %}disabled{% endif %}" aria-label="Buy {{ product.name }}"
+       {% if not product.stock_available %}tabindex="-1" aria-disabled="true"{% endif %}>
+       {% if product.stock_available %}Buy{% else %}Out of Stock{% endif %}
+    </a>
+    <a href="{% url 'add_to_cart' product.id %}" class="btn-cart btn btn-outline-success">
+      <span class="icon">🛒</span> Add to Cart
+    </a>
+  </div>
+</div>
+<style>
+  /* General Product Card Grid */
+.product-cards-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* Default: 4 products per row (desktop) */
+  gap: 16px;
+  margin-top: 20px;
+}
+
+/* Mobile View - 2 products per row */
+@media (max-width: 768px) {
+  .product-cards-container {
+    grid-template-columns: repeat(2, 1fr); /* Mobile: 2 products per row */
+  }
+}
+
+/* Styling for individual product cards */
+.product-card {
+  background: #fff;
+  padding: 16px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.product-card:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.product-content {
+  padding: 10px 0;
+  text-align: center;
+}
+
+.product-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.product-price {
+  font-size: 1rem;
+  color: #007bff;
+  margin-top: 10px;
+}
+
+.product-image {
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+}
+/* Product Cards Container */
+.product-cards-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* Default - 4 images per row */
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  /* Mobile - 2 images per row */
+  .product-cards-container {
+    grid-template-columns: repeat(2, 1fr); /* 2 products per row */
+  }
+}
+
+/* Individual Product Cards */
+.product-card {
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 15px;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.product-card img {
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+}
+
+
+</style>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+    // Initialize Bootstrap modal
+    const imageModal = new bootstrap.Modal(document.getElementById('image-modal'));
+    const modalImg = document.getElementById('modal-image');
+
+    // Add zoomable functionality to all images with 'zoomable-img' class
+    document.querySelectorAll('.zoomable-img').forEach(img => {
+      img.style.cursor = 'zoom-in';  // Optional: to indicate that the image is clickable
+
+      // When image is clicked, show in modal
+      img.addEventListener('click', () => {
+        // Set up the carousel for the modal
+        const carousel = document.getElementById(`carousel-modal{{ product.id }}`);
+        if (carousel) {
+          // Initialize the carousel for modal
+          const modalCarousel = new bootstrap.Carousel(carousel);
+          modalCarousel.to(0); // Start from the first image
+        }
+        imageModal.show();
+      });
+    });
+
+    // Close the modal and reset the image when modal is closed
+    const modalCloseBtn = document.querySelector('.btn-close');
+    if (modalCloseBtn) {
+      modalCloseBtn.addEventListener('click', () => {
+        imageModal.hide();
+      });
+    }
+  });
+
+</script>

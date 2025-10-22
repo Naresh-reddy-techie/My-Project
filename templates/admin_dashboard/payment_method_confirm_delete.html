@@ -1,0 +1,13 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block content %}
+<h1>Confirm Delete Payment Method</h1>
+
+<p>Are you sure you want to delete the payment method <strong>{{ object.display_name }}</strong>?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a href="{% url 'payment_methods_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

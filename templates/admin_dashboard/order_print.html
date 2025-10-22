@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Print Order #{{ order.order_number }}</title>
+  <style>
+    /* Add your print styles here */
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    h2 { text-align: center; }
+    ul { list-style: none; padding-left: 0; }
+    li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <h2>Order #{{ order.order_number }}</h2>
+  <p><strong>Customer:</strong> {{ order.customer }}</p>
+  <p><strong>Status:</strong> {{ order.status }}</p>
+  <p><strong>Placed At:</strong> {{ order.placed_at }}</p>
+  <p><strong>Total:</strong> ₹{{ order.total }}</p>
+
+  <h3>Items:</h3>
+  <ul>
+    {% for item in order.items.all %}
+      <li>{{ item.product }} x{{ item.quantity }} @ ₹{{ item.price }}</li>
+    {% endfor %}
+  </ul>
+  <div class="address">
+    <h3>Shipping Address:</h3>
+    <p>{{ order.address.address_line_1 }}{% if order.address.address_line_2 %}, {{ order.address.address_line_2 }}{% endif %}</p>
+    <p>{{ order.address.city }}, {{ order.address.state }} - {{ order.address.pincode }}</p>
+    <p>{{ order.address.country }}</p>
+  </div>
+
+  <script>
+    window.onload = function() {
+      window.print();
+      // window.close();  // Uncomment if you want window to auto-close after printing (may not always work)
+    }
+  </script>
+</body>
+</html>

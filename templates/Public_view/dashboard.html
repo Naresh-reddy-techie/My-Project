@@ -1,0 +1,847 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shop - Nature's Food</title>
+
+  <link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css"
+      crossorigin="anonymous">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<style>
+/* PART 1: Base, Navbar, Layout */
+
+/* Base Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: 'Quicksand', sans-serif;
+  background-color: #fbf9fa;
+  color: #333;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Container */
+.container {
+  max-width: 1200px;
+  padding: 1rem 2rem;
+  margin: 0 auto;
+}
+
+/* Navbar */
+.navbar {
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 1001;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+}
+.brand a {
+  font-size: 1.8rem;
+  font-weight: 700;
+  font-family: 'Poppins', sans-serif;
+  color: #2a7a2a;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand img {
+  height: 80px;
+  width: auto;
+  object-fit: contain;
+}
+.brand-name {
+  display: inline-block;
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+.nav-item.username-greet {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  white-space: nowrap;
+  margin-right: 15px;
+  color: #333333;
+}
+.nav-links {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.nav-links a {
+  font-weight: 400;
+  font-family: 'Poppins', sans-serif;
+  color: #705dc5;
+}
+.nav-links a:hover {
+  color: #4caf50;
+}
+
+
+/* Hamburger Menu */
+.menu-toggle {
+  display: none;
+  font-size: 2rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #2a7a2a;
+}
+
+/* Search Bar */
+.search-bar {
+  flex-grow: 0.1;
+  max-width: 200px;
+}
+.search-bar input {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid #ddd;
+  border-radius: 16px;
+  font-size: 1rem;
+}
+
+/* Dropdown */
+.dropdown {
+  position: relative;
+}
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 130%;
+  right: 0;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  min-width: 180px;
+  z-index: 1002;
+  padding: 0.5rem 0;
+}
+.dropdown-menu.show {
+  display: block !important;
+}
+.dropdown-menu a {
+  display: block;
+  padding: 0.6rem 1rem;
+  color: #333;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dropdown-menu a:hover {
+  background-color: #f2f2f2;
+  color: #2e7d32;
+}
+
+/* Show dropdown on hover (desktop only) */
+@media (min-width: 769px) {
+  .dropdown:hover .dropdown-menu {
+    display: block;
+  }
+}
+
+/* Carousel */
+.carousel-inner {
+  height: 120px;
+}
+.carousel-item img {
+  max-height: 120px;
+  width: auto;
+  margin: 0 auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* Categories Navigation */
+.categories-nav {
+  margin: 2rem 0;
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+.categories-nav button {
+  padding: 0.5rem 1.25rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 2px solid #4caf50;
+  background: transparent;
+  color: #4caf50;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.3s, color 0.3s;
+}
+.categories-nav button.active,
+.categories-nav button:hover {
+  background: #4caf50;
+  color: #fff;
+}
+
+/* Message Bar */
+.message-bar {
+  background: linear-gradient(to right, #FF9933, #FFFFFF, #18b20a);
+  color: #2e2e2e;
+  font-weight: 600;
+  text-align: center;
+  padding: 1rem 1.5rem;
+  font-size: 1.1rem;
+  border-radius: 26px;
+  margin: 1rem 2rem;
+  animation: pulse 14s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  0% {
+    opacity: 0.85;
+    box-shadow: 0 0 10px rgba(19, 136, 8, 0.4);
+  }
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 20px rgba(19, 136, 8, 0.7);
+  }
+}
+
+/* Category Section */
+.category-section {
+  margin-bottom: 4rem;
+}
+.category-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.category-header h2 {
+  font-size: 1.6rem;
+  color: #2a7a2a;
+  border-bottom: 3px solid #4caf50;
+  display: inline-block;
+  margin-bottom: 1rem;
+}
+.see-more {
+  font-size: 0.9rem;
+  color: #4caf50;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.see-more:hover {
+  text-decoration: underline;
+  color: #2a7a2a;
+}
+
+/* Products Wrapper */
+.products-wrapper {
+  display: flex;
+  overflow-x: auto;
+  gap: 1rem;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 1rem;
+  position: relative;
+  max-width: 100%;
+}
+.products-wrapper::-webkit-scrollbar {
+  height: 8px;
+}
+.products-wrapper::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 10px;
+}
+
+/* Scroll Buttons */
+.scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  z-index: 10;
+}
+
+/* Products Grid */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  width: 100%;
+  padding-bottom: 1rem;
+}
+.products-grid::-webkit-scrollbar {
+  display: none;
+}
+
+/* Product Card */
+.product-card {
+  flex: 0 0 auto;
+  width: 240px;
+  scroll-snap-align: start;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+}
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.15);
+}
+.product-card img {
+  width: 240px;
+  height: 180px;
+  object-fit: cover;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+.product-card img:hover {
+  transform: scale(1.05);
+}
+
+/* Product Content */
+.product-content {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+.product-title {
+  font-weight: 700;
+  color: #2a7a2a;
+  margin-bottom: 0.5rem;
+}
+.product-desc {
+  font-size: 0.9rem;
+  color: #666;
+  flex-grow: 1;
+  overflow: hidden;
+  position: relative;
+  line-height: 1.3em;
+  max-height: 3.9em;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.product-desc.expanded {
+  max-height: none;
+}
+.read-more-btn {
+  background: none;
+  border: none;
+  color: #4caf50;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0;
+  margin-top: 0.25rem;
+  align-self: flex-start;
+}
+.product-price {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #4caf50;
+  margin-top: 0.5rem;
+}
+
+/* Buy Button */
+.btn-buy {
+  background: #4caf50;
+  color: white;
+  border: none;
+  padding: 0.6rem;
+  border-radius: 6px;
+  margin-top: 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+.btn-buy:disabled {
+  background: #a5d6a7;
+  cursor: not-allowed;
+}
+.btn-buy:hover:not(:disabled) {
+  background: #388e3c;
+}
+
+/* Cart Button (if used elsewhere) */
+.btn-cart {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  background-color: #f4b058;
+  color: white;
+  font-size: 1rem;
+  font-weight: 500;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+.btn-cart:hover {
+  background-color: #218838;
+  transform: translateY(-2px);
+}
+.btn-cart:active {
+  background-color: #1e7e34;
+}
+.btn-cart .icon {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.btn-cart:focus {
+  outline: 3px solid #80bdff;
+  outline-offset: 2px;
+}
+
+/* Sidebar */
+.sidebar-box {
+  background: #e9f5e9;
+  padding: 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.sidebar-box h4 {
+  margin-top: 0;
+  color: #2a7a2a;
+  font-weight: 700;
+}
+.sidebar-box ul {
+  padding-left: 1rem;
+}
+.sidebar-box ul li a {
+  color: #4caf50;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sidebar-box ul li a:hover {
+  text-decoration: underline;
+}
+
+/* Related Products */
+.related-products {
+  margin-top: 4rem;
+}
+.related-products h3 {
+  font-size: 1.5rem;
+  color: #2a7a2a;
+  margin-bottom: 1rem;
+  border-bottom: 3px solid #4caf50;
+  display: inline-block;
+  padding-bottom: 0.3rem;
+}
+.related-products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+.related-product-card {
+  background: white;
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: box-shadow 0.3s ease;
+}
+.related-product-card:hover {
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+.related-product-card img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 0.5rem;
+}
+.related-product-card .name {
+  font-weight: 600;
+  color: #2a7a2a;
+  font-size: 1rem;
+  margin-bottom: 0.3rem;
+}
+.related-product-card .price {
+  color: #4caf50;
+  font-weight: 700;
+}
+
+/* Lightbox Image Modal */
+#image-modal {
+  display: none;
+  position: fixed;
+  z-index: 3000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.75);
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+}
+#image-modal.active {
+  display: flex;
+}
+#image-modal img {
+  max-width: 90vw;
+  max-height: 90vh;
+  border-radius: 8px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+  cursor: zoom-out;
+  object-fit: contain;
+}
+
+/* Responsive Media Queries */
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: block;
+  }
+  .nav-links {
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    width: 100%;
+    background: white;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    z-index: 999;
+  }
+  .nav-links.active {
+    display: flex;
+  }
+  .nav-item, .nav-item.dropdown {
+    padding: 1rem;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+  }
+  .search-bar {
+    order: 1;
+    flex-grow: 1;
+  }
+  .navbar {
+    flex-wrap: wrap;
+  }
+  .brand {
+    flex-grow: 1;
+  }
+  .products-wrapper {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .product-card {
+    min-width: 240px;
+  }
+  .related-products-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+}
+</style>
+
+
+
+</head>
+<body>
+  <header class="navbar container" role="banner">
+  <div class="brand">
+    <a href="{% url 'public_dashboard' %}" title="{{ company_info.name }}">
+      <img src="{{ company_info.logo.url }}" alt="{{ company_info.name }} Logo" />
+      <span class="brand-name">{{ company_info.name }}</span>
+    </a>
+  </div>
+
+    <div class="search-bar">
+      <form method="GET" action="{% url 'public_dashboard' %}" class="d-flex" role="search">
+        <input
+          type="search"
+          name="q"
+          placeholder="Search for Diary, Fruits & ..."
+          aria-label="Search products"
+          value="{{ search_query|default:'' }}"
+          class="form-control"
+        />
+        <button type="submit" class="btn btn-primary ms-2">Search</button>
+      </form>
+    </div>
+    <button class="menu-toggle" aria-label="Toggle navigation menu">&#9776;</button>
+   <nav class="nav-links">
+    <div class="nav-item username-greet" style="margin-right: 15px; font-weight: 600; white-space: nowrap;">
+      {% if user.is_authenticated %}
+        Hi, {{ user.username }}!
+      {% else %}
+        <a href="{% url 'user_signin' %}">Login</a>
+      {% endif %}
+    </div>
+
+    <!-- Account dropdown -->
+    <div class="nav-item dropdown">
+      <a href="#" class="drop-toggle">
+        <i class="fas fa-user-circle fa-lg"></i> Account <i class="fas fa-caret-down"></i>
+      </a>
+      <div class="dropdown-menu">
+        <a href="{% url 'profile_view' %}"><i class="fas fa-user"></i> My Profile</a>
+        <a href="{% url 'address_list' %}"><i class="fas fa-map-marker-alt"></i> My Address</a>
+        <a href="{% url 'orders_list' %}"><i class="fas fa-box-open"></i> My Orders</a>
+        <a href="#"><i class="fas fa-heart"></i> Wishlist</a>
+        <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </div>
+
+    <!-- Cart -->
+  <a href="{% url 'cart_view' %}" class="nav-item cart">
+    <i class="fas fa-shopping-cart fa-lg"></i> Cart
+    <span class="cart-count">{{ cart_count}}</span>
+  </a>
+
+  </nav>
+  </header>
+
+  <div class="message-bar" role="alert" aria-live="polite">
+    Buy Fresh, Buy Healthy, and Support Local Farmers at Nature's Food!
+  </div>
+
+  <!-- Category Navigation -->
+  <nav class="categories-nav">
+      <a href="{% url 'public_dashboard' %}">
+          <button class="category-btn {% if not selected_category %}active{% endif %}">All</button>
+      </a>
+      {% for category in categories %}
+          <a href="{% url 'public_dashboard_by_category' category_slug=category.slug %}">
+              <button class="category-btn {% if selected_category and selected_category.slug == category.slug %}active{% endif %}">
+                  {{ category.name }}
+              </button>
+          </a>
+      {% endfor %}
+  </nav>
+
+  <!-- Product Listing Section -->
+
+  <section class="category-section">
+    {% if selected_category %}
+      <h2>{{ selected_category.name }}</h2>
+      <div class="products-wrapper">
+        {% if selected_products|length > 3 %}
+          <button class="scroll-btn scroll-left">&#8249;</button>
+        {% endif %}
+        <div class="products-grid">
+          {% for product in selected_products %}
+            {% include "shop/product_card.html" with product=product %}
+          {% empty %}
+            <p>No products available in this category.</p>
+          {% endfor %}
+        </div>
+        {% if selected_products|length > 3 %}
+          <button class="scroll-btn scroll-right">&#8250;</button>
+        {% endif %}
+      </div>
+    {% else %}
+      {% for category, products in category_product_map.items %}
+        <h2>{{ category.name }}</h2>
+        <div class="products-wrapper">
+          {% if products|length > 3 %}
+            <button class="scroll-btn scroll-left">&#8249;</button>
+          {% endif %}
+          <div class="products-grid">
+            {% for product in products %}
+              {% include "shop/product_card.html" with product=product %}
+            {% endfor %}
+          </div>
+          {% if products|length > 3 %}
+            <button class="scroll-btn scroll-right">&#8250;</button>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p>No categories or products available.</p>
+      {% endfor %}
+    {% endif %}
+  </section>
+
+
+  <!-- Image Modal (Lightbox) -->
+  <div id="image-modal" role="dialog" aria-modal="true" aria-label="Product image zoom view">
+    <img src="" alt="" />
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Read More toggle for product descriptions
+  function initReadMore() {
+    document.querySelectorAll('.product-content').forEach(container => {
+      const descEl = container.querySelector('.product-desc');
+      const btn = container.querySelector('.read-more-btn');
+      if (!descEl || !btn) return;
+
+      const fullText = descEl.dataset.fullText ? descEl.dataset.fullText.trim() : '';
+      const maxChars = 27;
+
+      if (fullText.length > maxChars) {
+        descEl.textContent = fullText.slice(0, maxChars) + '...';
+        btn.style.display = 'inline-block';
+
+        btn.addEventListener('click', () => {
+          if (descEl.classList.contains('expanded')) {
+            descEl.classList.remove('expanded');
+            descEl.textContent = fullText.slice(0, maxChars) + '...';
+            btn.textContent = 'Read more';
+          } else {
+            descEl.classList.add('expanded');
+            descEl.textContent = fullText;
+            btn.textContent = 'Show less';
+          }
+        });
+      } else {
+        descEl.textContent = fullText;
+        btn.style.display = 'none';
+      }
+    });
+  }
+
+  // Scroll buttons for product grids
+  function initScrollButtons() {
+    const scrollAmount = 266; // Adjust based on your card width + gap
+
+    document.querySelectorAll('.products-wrapper').forEach(wrapper => {
+      const grid = wrapper.querySelector('.products-grid');
+      const btnLeft = wrapper.querySelector('.scroll-left');
+      const btnRight = wrapper.querySelector('.scroll-right');
+
+      if (btnLeft && btnRight && grid) {
+        btnLeft.addEventListener('click', () => {
+          grid.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+        });
+        btnRight.addEventListener('click', () => {
+          grid.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        });
+      }
+    });
+  }
+
+  // Mobile menu toggle (hamburger)
+  function initMobileMenu() {
+    const toggleBtn = document.querySelector('.menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    if (toggleBtn && navLinks) {
+      toggleBtn.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+    }
+  }
+
+  // Dropdown menu toggle & outside click handling
+  function initDropdown() {
+    const dropdownToggle = document.querySelector('.drop-toggle');
+    if (dropdownToggle) {
+      const dropdownMenu = dropdownToggle.nextElementSibling;
+
+      dropdownToggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (dropdownMenu) {
+          dropdownMenu.classList.toggle('show');
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (
+          dropdownMenu &&
+          !dropdownToggle.contains(e.target) &&
+          !dropdownMenu.contains(e.target)
+        ) {
+          dropdownMenu.classList.remove('show');
+        }
+      });
+    }
+  }
+
+  // Image zoom modal
+  function initImageZoom() {
+    const imageModal = document.getElementById('image-modal');
+    const modalImg = imageModal.querySelector('img');
+
+    document.querySelectorAll('.zoomable-img').forEach(img => {
+      img.style.cursor = 'zoom-in'; // optional: add zoom cursor
+
+      img.addEventListener('click', () => {
+        modalImg.src = img.src;
+        modalImg.alt = img.alt || '';
+        imageModal.style.display = 'flex';
+        imageModal.focus();
+      });
+    });
+
+    // Close modal when clicking outside image
+    imageModal.addEventListener('click', () => {
+      imageModal.style.display = 'none';
+      modalImg.src = '';
+    });
+
+    // Close modal on Escape key
+    imageModal.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        imageModal.style.display = 'none';
+        modalImg.src = '';
+      }
+    });
+  }
+
+  // Category filter buttons
+  function initCategoryFilter() {
+    const buttons = document.querySelectorAll('.category-btn');
+    const cards = document.querySelectorAll('.product-card');
+
+    if (!buttons.length || !cards.length) return;
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.getAttribute('data-category');
+
+        // Visual feedback for active button
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Show/hide product cards based on category
+        cards.forEach(card => {
+          const cardCat = card.getAttribute('data-category');
+          card.style.display = (cat === 'all' || cat === cardCat) ? '' : 'none';
+        });
+      });
+    });
+  }
+
+  // ✅ Initialize all features
+  initReadMore();
+  initScrollButtons();
+  initMobileMenu();
+  initDropdown();
+  initImageZoom();
+  initCategoryFilter();
+});
+</script>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+</body>
+</html>

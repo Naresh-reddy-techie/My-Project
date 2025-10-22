@@ -1,0 +1,212 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block content %}
+<style>
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  th, td {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background-color: #f4f4f4;
+  }
+  .status {
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: white;
+    font-weight: bold;
+    text-transform: capitalize;
+    display: inline-block;
+    min-width: 80px;
+    text-align: center;
+  }
+  .status.pending { background-color: orange; }
+  .status.processing { background-color: #3498db; }
+  .status.paid { background-color: #2ecc71; }
+  .status.shipped { background-color: #9b59b6; }
+  .status.delivered { background-color: #27ae60; }
+  .status.cancelled { background-color: #e74c3c; }
+  #errorMsg {
+    color: red;
+    margin-top: 10px;
+    display: none;
+  }
+  button.print-btn {
+    padding: 6px 12px;
+    cursor: pointer;
+    border: none;
+    background-color: #3498db;
+    color: white;
+    border-radius: 4px;
+  }
+  button.print-btn:hover {
+    background-color: #2980b9;
+  }
+  /* Make rows clickable */
+  #ordersTable tbody tr {
+    cursor: pointer;
+  }
+
+  /* Responsive Styles */
+  @media (max-width: 768px) {
+    table, thead, tbody, th, td, tr {
+      display: block;
+    }
+    thead tr {
+      display: none;
+    }
+    tbody tr {
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 6px;
+      background: #fafafa;
+    }
+    tbody tr td {
+      border: none;
+      position: relative;
+      padding-left: 50%;
+      text-align: left;
+      white-space: normal;
+    }
+    tbody tr td::before {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      width: 45%;
+      padding-right: 10px;
+      white-space: nowrap;
+      font-weight: bold;
+      content: attr(data-label);
+      text-transform: capitalize;
+    }
+    button.print-btn {
+      width: 100%;
+      box-sizing: border-box;
+    }
+  }
+
+  @media (max-width: 480px) {
+    button.print-btn {
+      padding: 10px;
+      font-size: 16px;
+    }
+  }
+</style>
+
+<h1>Live Orders</h1>
+<table id="ordersTable">
+  <thead>
+    <tr>
+      <th>Order #</th>
+      <th>Customer</th>
+      <th>Status</th>
+      <th>Placed At</th>
+      <th>Total</th>
+      <th>Items</th>
+      <th>Print</th>
+    </tr>
+  </thead>
+  <tbody id="ordersBody">
+    <!-- Orders will be inserted here -->
+  </tbody>
+</table>
+
+<div id="errorMsg"></div>
+
+<script>
+  const ordersUrl = "{% url 'admin_orders_json' %}";
+
+  // Retrieve viewed orders from localStorage or initialize empty
+  let viewedOrders = JSON.parse(localStorage.getItem('viewedOrders')) || [];
+
+  function fetchOrders() {
+    fetch(ordersUrl)
+      .then(response => {
+        if (!response.ok) throw new Error('Network response was not ok');
+        return response.json();
+      })
+      .then(data => {
+        const tbody = document.getElementById("ordersBody");
+        const errorMsg = document.getElementById("errorMsg");
+        errorMsg.style.display = "none";
+        tbody.innerHTML = "";
+
+        if (!data.orders || data.orders.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No orders found.</td></tr>';
+          return;
+        }
+
+        data.orders.forEach(order => {
+          const isViewed = viewedOrders.includes(order.order_number);
+
+          const row = document.createElement("tr");
+
+          // Clicking on the row marks the order as viewed and refreshes list to show Print button
+          row.addEventListener('click', () => {
+            if (!viewedOrders.includes(order.order_number)) {
+              viewedOrders.push(order.order_number);
+              localStorage.setItem('viewedOrders', JSON.stringify(viewedOrders));
+              fetchOrders(); // Refresh orders to update Print button visibility
+            }
+          });
+
+          const itemsList = order.items.map(item =>
+            `${item.product} x${item.quantity}`
+          ).join("<br>");
+
+          const placedAtFormatted = new Date(order.placed_at).toLocaleString();
+
+          row.innerHTML = `
+            <td data-label="Order #">${order.order_number}</td>
+            <td data-label="Customer">${order.customer}</td>
+            <td data-label="Status"><span class="status ${order.status.toLowerCase()}">${order.status}</span></td>
+            <td data-label="Placed At">${placedAtFormatted}</td>
+            <td data-label="Total">₹${order.total.toFixed(2)}</td>
+            <td data-label="Items">${itemsList}</td>
+            <td data-label="Print">
+              ${isViewed 
+                ? `<button class="print-btn" onclick="printOrder('${order.order_number}')">Print</button>` 
+                : `<button class="print-btn" onclick="markViewed('${order.order_number}')">Mark as Viewed</button>`}
+            </td>
+          `;
+
+          tbody.appendChild(row);
+        });
+      })
+      .catch(() => {
+        const tbody = document.getElementById("ordersBody");
+        const errorMsg = document.getElementById("errorMsg");
+        tbody.innerHTML = '';
+        errorMsg.textContent = "Failed to fetch orders. Please try again later.";
+        errorMsg.style.display = "block";
+      });
+  }
+
+  function markViewed(orderNumber) {
+    // For simplicity, just mark as viewed locally; adapt if you want server-side marking
+    if (!viewedOrders.includes(orderNumber)) {
+      viewedOrders.push(orderNumber);
+      localStorage.setItem('viewedOrders', JSON.stringify(viewedOrders));
+      fetchOrders();
+    }
+  }
+
+ function printOrder(orderNumber) {
+  const printUrl = `/admin_dashboard/orders/print/${orderNumber}/`;
+  window.open(printUrl, '_blank', 'width=800,height=600');
+}
+
+
+
+
+  // Auto-refresh every 10 seconds
+  setInterval(fetchOrders, 10000);
+  fetchOrders(); // Initial load
+</script>
+{% endblock content %}

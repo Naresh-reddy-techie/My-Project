@@ -1,0 +1,626 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nature's Food Admin Dashboard</title>
+
+  <!-- Bootstrap 5 CSS & Icons CDN -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+    rel="stylesheet"
+  />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    :root {
+      --indian-saffron: #e07a5f;
+      --indian-white: #f4f1de;
+      --indian-green: #3d8361;
+
+      --sidebar-width: 260px;
+      --sidebar-collapsed-width: 70px;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--indian-white);
+      color: #333;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar */
+    #sidebar {
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      width: var(--sidebar-width);
+      background-color: var(--indian-green);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.3s ease, transform 0.3s ease;
+      overflow-y: auto;
+      z-index: 1050;
+    }
+    #sidebar.collapsed {
+      width: var(--sidebar-collapsed-width);
+    }
+    #sidebar.hidden {
+      transform: translateX(-100%);
+    }
+    #sidebar.show {
+      transform: translateX(0);
+    }
+
+    #sidebar .sidebar-header {
+      padding: 1.5rem;
+      font-weight: 700;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    #sidebar .sidebar-header img {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+    #sidebar.collapsed .sidebar-header span {
+      display: none;
+    }
+
+    #sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex-grow: 1;
+    }
+    #sidebar ul li {
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    #sidebar ul li a {
+      display: flex;
+      align-items: center;
+      padding: 0.9rem 1.5rem;
+      color: #eee;
+      text-decoration: none;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 0.2s ease;
+    }
+    #sidebar ul li a:hover,
+    #sidebar ul li a.active {
+      background-color: var(--indian-saffron);
+      color: white;
+    }
+    #sidebar ul li a i {
+      font-size: 1.3rem;
+      margin-right: 1rem;
+      min-width: 24px;
+      text-align: center;
+      display: inline-block;
+    }
+    #sidebar.collapsed ul li a span {
+      display: none;
+    }
+
+    /* Main content */
+    #main-content {
+      margin-left: var(--sidebar-width);
+      padding: 80px 2rem 2rem 2rem;
+      transition: margin-left 0.3s ease;
+      min-height: 100vh;
+    }
+    #sidebar.collapsed ~ #main-content {
+      margin-left: var(--sidebar-collapsed-width);
+    }
+    #sidebar.hidden ~ #main-content {
+      margin-left: 0;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    /* Top Navbar */
+    #top-navbar {
+      height: 60px;
+      background-color: var(--indian-saffron);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      z-index: 1100;
+      transition: left 0.3s ease;
+      user-select: none;
+    }
+    #sidebar.collapsed ~ #top-navbar {
+      left: var(--sidebar-collapsed-width);
+    }
+    #sidebar.hidden ~ #top-navbar {
+      left: 0;
+    }
+
+    #top-navbar .hamburger {
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: white;
+      padding: 6px;
+      user-select: none;
+      display: block;
+      transition: background-color 0.3s ease;
+    }
+    #top-navbar .hamburger:hover {
+      background-color: rgba(255,255,255,0.25);
+    }
+
+    #top-navbar .greeting {
+      flex-grow: 1;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.25rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: white;
+    }
+    #top-navbar .logout-btn {
+      background: transparent;
+      border: 2px solid white;
+      color: white;
+      padding: 6px 20px;
+      border-radius: 25px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.3s ease;
+    }
+    #top-navbar .logout-btn:hover {
+      background-color: rgba(255,255,255,0.25);
+    }
+
+    /* Alerts, cards, table styles -- you can add if needed similar to above template */
+
+    /* Responsive adjustments */
+    @media (max-width: 991px) {
+      #sidebar {
+        transform: translateX(-100%);
+        width: var(--sidebar-width);
+      }
+      #sidebar.show {
+        transform: translateX(0);
+      }
+      #sidebar.collapsed {
+        width: var(--sidebar-width);
+      }
+      #sidebar.collapsed.show {
+        width: var(--sidebar-width);
+      }
+      #sidebar.collapsed .sidebar-header span {
+        display: inline;
+      }
+
+      #main-content {
+        margin-left: 0;
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      #top-navbar {
+        left: 0 !important;
+      }
+    }
+
+    @media (max-width: 575px) {
+      #top-navbar .greeting {
+        font-size: 1.1rem;
+      }
+      #top-navbar .logout-btn {
+        padding: 5px 15px;
+        font-size: 0.9rem;
+      }
+      #sidebar .sidebar-header img {
+        height: 30px;
+      }
+    }
+
+
+    /* Responsive */
+    @media (max-width: 991px) {
+      #sidebar {
+        transform: translateX(-100%);
+        width: var(--sidebar-width);
+      }
+      #sidebar.show {
+        transform: translateX(0);
+      }
+      #sidebar.collapsed {
+        width: var(--sidebar-width);
+      }
+      #sidebar.collapsed.show {
+        width: var(--sidebar-width);
+      }
+      #sidebar.collapsed ul li a span,
+      #sidebar.collapsed .sidebar-header {
+        display: inline;
+      }
+
+      #main-content {
+        margin-left: 0;
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+
+      #top-navbar {
+        left: 0 !important;
+      }
+
+      #top-navbar .hamburger {
+        display: block;
+      }
+    }
+
+    @media (max-width: 575px) {
+      #top-navbar .greeting {
+        font-size: 1.1rem;
+      }
+      #top-navbar .logout-btn {
+        padding: 5px 15px;
+        font-size: 0.9rem;
+      }
+    }
+
+    /* Dashboard section styling */
+    .kpi-card {
+      padding: 1rem 1.25rem;
+      background-color: var(--indian-white);
+      border-radius: 8px;
+      box-shadow: 0 0 6px rgb(0 0 0 / 0.1);
+      text-align: center;
+    }
+    .kpi-card h5 {
+      margin-bottom: 0.25rem;
+      font-weight: 700;
+      color: #444;
+    }
+    .kpi-card h2 {
+      font-weight: 700;
+      font-size: 2.25rem;
+      color: var(--indian-green);
+    }
+
+    /* Alerts */
+    .alert-box {
+      background-color: #fff3cd;
+      border: 1px solid #ffeeba;
+      padding: 10px 16px;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      color: #856404;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    /* Tables */
+    .table thead th {
+      background-color: var(--indian-saffron);
+      color: white;
+      font-weight: 600;
+    }
+
+    /* Chart containers */
+    .chart-container {
+      background-color: var(--indian-white);
+      border-radius: 8px;
+      box-shadow: 0 0 8px rgb(0 0 0 / 0.1);
+      padding: 1rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .chart-container h5 {
+      margin-bottom: 1rem;
+      font-weight: 700;
+      color: var(--indian-green);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <nav id="sidebar" class="collapsed" aria-label="Sidebar navigation">
+    <div class="sidebar-header" tabindex="0" aria-label="Company Logo and Name">
+      {% if company_info %}
+        {% if company_info.image %}
+          <img src="{{ company_info.image.url }}" alt="Company Logo" class="img-fluid" style="max-height: 50px;" />
+        {% else %}
+          <img src="{% static 'images/default-logo.png' %}" alt="Default Logo" class="img-fluid" />
+        {% endif %}
+        <span id="company-name">{{ company_info.name }}</span>
+      {% else %}
+        <img src="{% static 'images/default-logo.png' %}" alt="Default Logo" class="img-fluid" />
+        <span id="company-name">Your Company</span>
+      {% endif %}
+    </div>
+
+    <ul>
+        <li><a href="{% url 'dashboard' %}" class="active"><i class="bi bi-speedometer2" title="Dashboard"></i> <span>Dashboard</span></a></li>
+
+        <!-- Delivery Hub management -->
+        <li>
+            <a href="{% url 'list_delivery_hubs' %}">
+            <i class="bi bi-geo-alt-fill" title="delivery Hub"></i>
+            <span>Delivery Hubs</span>
+            </a>
+        </li>
+
+        <!-- Serviceable Pincode management -->
+        <li>
+            <a href="{% url 'list_serviceable_pincodes' %}">
+            <i class="bi bi-pin-map-fill" title="serviceable_pincodes"></i>
+            <span>Serviceable PinCodes</span>
+            </a>
+        </li>
+      <li><a href="#"><i class="bi bi-tags-fill" title="Add Category"></i> <span>Add Category</span></a></li>
+      <li><a href="{% url 'add_product' %}"><i class="bi bi-box-seam" title="Add Product"></i> <span>Add Product</span></a></li>
+      <li><a href="{% url 'list_category' %}"><i class="bi bi-list-check" title="Manage categories"></i> <span>Manage Categories</span></a></li>
+      <li><a href="{% url 'list_product' %}"><i class="bi bi-basket" title="Manage Products"></i> <span>Manage Products</span></a></li>
+      <li><a href="{% url 'payment_methods_list' %}"><i class="bi bi-credit-card-2-front-fill" title="payment methods"></i> <span>Payment Methods</span></a></li>
+      <li><a href="{% url 'admin_orders' %}"><i class="bi bi-bag-fill" title="customer orders"></i> <span>Customer Orders</span></a></li>
+      <li><a href="{% url 'company_info_update' %}"><i class="bi bi-building" title="Company Info"></i> <span>Company Info</span></a></li>
+    </ul>
+  </nav>
+
+  <!-- Top Navbar -->
+  <header id="top-navbar" role="banner">
+    <div
+      class="hamburger"
+      id="hamburger-btn"
+      aria-label="Toggle sidebar"
+      role="button"
+      tabindex="0"
+      aria-expanded="false"
+      aria-controls="sidebar"
+    >
+      <i class="bi bi-list"></i>
+    </div>
+    <div class="greeting" id="greeting-text" aria-live="polite">
+      {% if user.is_authenticated %}
+        {% if user.last_login %}
+          Last login: {{ user.last_login|date:"F j, Y, g:i a" }}
+        {% else %}
+          Welcome! This is your first login.
+        {% endif %}
+      {% else %}
+        Please log in.
+      {% endif %}
+
+    </div>
+    <a href="{% url 'logout' %}" class="btn btn-danger logout-btn" onclick="return confirm('Are you sure you want to logout?')">Logout</a>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" role="main" tabindex="-1" style="margin-top: 60px;">
+    <h2 class="mb-4" tabindex="0">Dashboard Overview</h2>
+
+    <!-- KPI cards -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-4 col-sm-6">
+        <div class="kpi-card shadow-sm">
+          <h5>Orders Today</h5>
+          <h2>128</h2>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-6">
+        <div class="kpi-card shadow-sm">
+          <h5>Revenue Today</h5>
+          <h2>₹23,450</h2>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-6">
+        <div class="kpi-card shadow-sm">
+          <h5>New Customers</h5>
+          <h2>24</h2>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerts / Notifications -->
+    <h4 class="mb-3" tabindex="0">⚠️ Alerts & Notifications</h4>
+    <div class="alert-box">
+      <i class="bi bi-truck me-2 text-warning"></i> You have 5 pending orders to ship.
+    </div>
+    <div class="alert-box">
+      <i class="bi bi-cash-coin me-2 text-warning"></i> 3 payments are still pending.
+    </div>
+    <div class="alert-box">
+      <i class="bi bi-exclamation-circle me-2 text-warning"></i> 2 products have low stock.
+    </div>
+
+    <!-- Charts Section -->
+    <section aria-label="Sales and Orders Visualization">
+      <div class="row">
+        <div class="col-lg-6 col-md-12 mb-4">
+          <div class="chart-container" tabindex="0">
+            <h5>Sales Trends (Last 7 Days)</h5>
+            <canvas id="salesTrendChart" aria-label="Line chart showing sales trends" role="img"></canvas>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-12 mb-4">
+          <div class="chart-container" tabindex="0">
+            <h5>Order Status Breakdown</h5>
+            <canvas id="orderStatusChart" aria-label="Pie chart showing order status breakdown" role="img"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-lg-6 col-md-12 mb-4">
+          <div class="chart-container" tabindex="0">
+            <h5>Payment Success vs Failures</h5>
+            <canvas id="paymentChart" aria-label="Bar chart showing payment success and failure counts" role="img"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Scripts -->
+  <script>
+    // Sidebar toggle logic
+    const sidebar = document.getElementById('sidebar');
+    const hamburgerBtn = document.getElementById('hamburger-btn');
+    hamburgerBtn.addEventListener('click', () => {
+      if(window.innerWidth < 992) {
+        sidebar.classList.toggle('show');
+      } else {
+        sidebar.classList.toggle('collapsed');
+      }
+      updateAria();
+    });
+
+    // Accessibility: update aria-expanded attribute
+    function updateAria() {
+      const expanded = sidebar.classList.contains('show') || (!sidebar.classList.contains('collapsed') && window.innerWidth >= 992);
+      hamburgerBtn.setAttribute('aria-expanded', expanded);
+    }
+    updateAria();
+
+    // Close sidebar when clicking outside on small screens
+    window.addEventListener('click', (e) => {
+      if(window.innerWidth < 992 && !sidebar.contains(e.target) && !hamburgerBtn.contains(e.target)) {
+        sidebar.classList.remove('show');
+        updateAria();
+      }
+    });
+
+    // Dynamic greeting based on time (optional)
+    function updateGreeting() {
+      const greetingText = document.getElementById('greeting-text');
+      const hour = new Date().getHours();
+      let greeting = 'Hello';
+      if(hour < 12) greeting = 'Good Morning';
+      else if(hour < 17) greeting = 'Good Afternoon';
+      else greeting = 'Good Evening';
+      greetingText.textContent = `${greeting}, Admin`;
+    }
+    updateGreeting();
+
+    // Chart.js Charts
+    const salesTrendCtx = document.getElementById('salesTrendChart').getContext('2d');
+    const salesTrendChart = new Chart(salesTrendCtx, {
+      type: 'line',
+      data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+          label: 'Sales (₹)',
+          data: [12000, 15000, 14000, 18000, 20000, 17000, 22000],
+          borderColor: 'var(--indian-saffron)',
+          backgroundColor: 'rgba(224, 122, 95, 0.2)',
+          tension: 0.3,
+          fill: true,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          borderWidth: 3,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true, labels: { color: '#3d8361', font: {weight: 'bold'} } },
+          tooltip: { mode: 'index', intersect: false }
+        },
+        interaction: { mode: 'nearest', intersect: false },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { color: '#3d8361', font: { weight: '600' } },
+            grid: { color: 'rgba(61, 131, 97, 0.1)' }
+          },
+          x: {
+            ticks: { color: '#3d8361', font: { weight: '600' } },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    const orderStatusCtx = document.getElementById('orderStatusChart').getContext('2d');
+    const orderStatusChart = new Chart(orderStatusCtx, {
+      type: 'pie',
+      data: {
+        labels: ['Pending', 'Shipped', 'Delivered', 'Cancelled'],
+        datasets: [{
+          label: 'Orders',
+          data: [12, 30, 80, 6],
+          backgroundColor: [
+            'var(--indian-saffron)',
+            'rgba(61,131,97,0.7)',
+            'rgba(224,122,95,0.7)',
+            'rgba(150,150,150,0.6)'
+          ],
+          borderColor: '#fff',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom', labels: { font: {weight: '600'}, color: '#3d8361' } },
+          tooltip: { enabled: true }
+        }
+      }
+    });
+
+    const paymentCtx = document.getElementById('paymentChart').getContext('2d');
+    const paymentChart = new Chart(paymentCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Success', 'Failure'],
+        datasets: [{
+          label: 'Payments',
+          data: [115, 13],
+          backgroundColor: ['var(--indian-green)', 'var(--indian-saffron)'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { color: '#3d8361', font: { weight: '600' } },
+            grid: { color: 'rgba(61, 131, 97, 0.1)' }
+          },
+          x: {
+            ticks: { color: '#3d8361', font: { weight: '600' } },
+            grid: { display: false }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: true }
+        }
+      }
+    });
+
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,35 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block content %}
+<h1>Payment Methods</h1>
+
+<a href="{% url 'payment_method_add' %}" class="btn btn-primary mb-3">Add Payment Method</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Display Name</th>
+            <th>Active</th>
+            <th>Sort Order</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for method in payment_methods %}
+        <tr>
+            <td>{{ method.name }}</td>
+            <td>{{ method.display_name }}</td>
+            <td>{{ method.is_active|yesno:"Yes,No" }}</td>
+            <td>{{ method.sort_order }}</td>
+            <td>
+                <a href="{% url 'payment_method_edit' method.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{% url 'payment_method_delete' method.pk %}" class="btn btn-sm btn-danger">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No payment methods found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

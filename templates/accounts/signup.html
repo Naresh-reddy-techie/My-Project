@@ -1,0 +1,176 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sign Up | NaturesFood</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="{% static 'styles.css' %}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #2e7d32;
+      --light-green: #e8f5e9;
+      --white: #ffffff;
+      --gray: #666666;
+      --border-radius: 10px;
+    }
+
+    body {
+      background-color: var(--light-green);
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .signup-container {
+      background-color: var(--white);
+      padding: 40px 30px;
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .signup-container h2 {
+      text-align: center;
+      color: var(--primary-color);
+      margin-bottom: 25px;
+      font-weight: 600;
+    }
+
+    .form-label {
+      font-weight: 500;
+      color: #333;
+    }
+
+    .form-control {
+      border-radius: var(--border-radius);
+      border: 1px solid #ccc;
+      font-size: 1rem;
+      padding: 10px;
+    }
+
+    .form-control:focus {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
+      box-shadow: none;
+    }
+
+    .btn-signup {
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: bold;
+      padding: 12px;
+      border-radius: var(--border-radius);
+      transition: background 0.3s ease;
+      font-size: 1.1rem;
+    }
+
+    .btn-signup:hover,
+    .btn-signup:focus {
+      background-color: #1b5e20;
+      outline: none;
+      box-shadow: none;
+    }
+
+    .form-footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.9rem;
+    }
+
+    .form-footer a {
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+
+    .form-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 576px) {
+      .signup-container {
+        padding: 30px 20px;
+      }
+
+      .signup-container h2 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="signup-container">
+    <h2>Join NaturesFood</h2>
+
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in signupform %}
+        <div class="mb-3">
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.errors %}
+            <div class="text-danger small">{{ field.errors|striptags }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-signup w-100">Create Account</button>
+    </form>
+
+    <div class="form-footer">
+      Already have an account? <a href="{% url 'user_signin' %}">Sign in</a>
+    </div>
+  </div>
+    {% if messages %}
+    <div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="messageModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            {% with messages.0 as message %}
+            <div class="modal-header 
+                {% if message.tags == 'success' %}bg-success
+                {% elif message.tags == 'error' %}bg-danger
+                {% else %}bg-warning
+                {% endif %}
+            ">
+                <h5 class="modal-title text-white" id="messageModalLabel">
+                {% if message.tags == 'success' %}Success
+                {% elif message.tags == 'error' %}Error
+                {% else %}Notice
+                {% endif %}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            {% endwith %}
+            <div class="modal-body">
+            <ul class="mb-0">
+                {% for message in messages %}
+                <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+        var messageModal = new bootstrap.Modal(document.getElementById('messageModal'));
+        messageModal.show();
+
+        setTimeout(function () {
+            messageModal.hide();
+        }, 5000);
+        });
+    </script>
+    {% endif %}
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

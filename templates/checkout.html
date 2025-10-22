@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checkout | Organic Village Foods</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Reset */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background: #f4f9f4;
+      color: #1b5e20;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    /* Container */
+    .checkout-wrapper {
+      max-width: 960px;
+      width: 100%;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(46, 125, 50, 0.15);
+      display: flex;
+      gap: 2rem;
+      padding: 2.5rem;
+    }
+
+    /* Left: form */
+    .checkout-form {
+      flex: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-weight: 700;
+      font-size: 2rem;
+      border-bottom: 3px solid #4caf50;
+      padding-bottom: 0.5rem;
+      letter-spacing: 0.04em;
+    }
+
+    label {
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    input[type="number"], input[type="text"], input[type="email"], input[type="password"], select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid #a6d785;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.25s ease;
+    }
+    input[type="number"]:focus, select:focus,
+    input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus {
+      border-color: #388e3c;
+      outline: none;
+      box-shadow: 0 0 8px rgba(56, 142, 60, 0.4);
+    }
+
+    /* Validation error */
+    .input-error {
+      border-color: #d32f2f !important;
+    }
+    .error-message {
+      color: #d32f2f;
+      font-size: 0.85rem;
+      margin-top: 0.2rem;
+    }
+
+    /* Product info box */
+    .product-info {
+      background: #e1f0db;
+      border-radius: 10px;
+      padding: 1rem 1.5rem;
+      box-shadow: inset 0 0 12px #a0cc81;
+      font-weight: 600;
+      color: #2e7d32;
+      margin-bottom: 0.3rem;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+    }
+    .product-desc {
+      font-weight: 400;
+      font-size: 0.9rem;
+      color: #4a7d4a;
+      margin-bottom: 1rem;
+      line-height: 1.4;
+    }
+
+    /* Payment Method */
+    .payment-section {
+      margin-top: 1.2rem;
+    }
+    select[disabled] {
+      background: #f0f8f0;
+      cursor: not-allowed;
+      color: #7a9c7a;
+    }
+    .payment-note {
+      font-size: 0.85rem;
+      color: #699b69;
+      margin-top: 0.3rem;
+      font-style: italic;
+    }
+
+    /* Submit Button */
+    button[type="submit"] {
+      background-color: #4caf50;
+      border: none;
+      color: white;
+      padding: 1rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(76, 175, 80, 0.4);
+      transition: background-color 0.3s ease;
+      margin-top: 1.5rem;
+      width: 100%;
+    }
+    button[type="submit"]:hover:not(:disabled) {
+      background-color: #388e3c;
+    }
+    button[type="submit"]:disabled {
+      background-color: #a5d6a7;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Right: Order Summary */
+    .order-summary {
+      flex: 1;
+      background: #f3faf2;
+      border-radius: 12px;
+      padding: 1.8rem 1.5rem;
+      box-shadow: 0 0 14px #c5e1a5 inset;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 1rem;
+      user-select: none;
+    }
+
+    .summary-title {
+      font-weight: 700;
+      font-size: 1.3rem;
+      border-bottom: 2px solid #a3d97a;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+      color: #3e7e14;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #2e7d32;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #d6edc8;
+    }
+    .summary-row:last-child {
+      font-size: 1.2rem;
+      font-weight: 700;
+      border-bottom: none;
+      color: #1b5e20;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .checkout-wrapper {
+        flex-direction: column;
+        padding: 1.5rem;
+      }
+      .order-summary {
+        margin-top: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="checkout-wrapper" role="main" aria-label="Checkout Page">
+
+    <!-- Left: Checkout form -->
+    <section class="checkout-form" aria-labelledby="checkout-heading">
+      <h1 id="checkout-heading">Complete Your Purchase</h1>
+
+      <form method="post" id="checkoutForm">
+        {% csrf_token %}
+
+        <!-- Product Info -->
+        <div>
+          <label for="product">Product</label>
+          <div class="product-info" id="product">{{ product.name }}</div>
+          <div class="product-desc">{{ product.description|truncatechars:140 }}</div>
+        </div>
+
+        <!-- Quantity -->
+        <div>
+          <label for="quantity">Quantity</label>
+          <input
+            type="number"
+            id="quantity"
+            name="quantity"
+            min="1"
+            value="1"
+            required
+          />
+          <div class="error-message" id="quantityError"></div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="payment-section">
+          <label for="payment_method">Payment Method</label>
+          <select id="payment_method" name="payment_method" required>
+            <option value="" disabled selected>Select payment method</option>
+            {% for method in payment_methods %}
+              <option value="{{ method.id }}">{{ method.display_name }}</option>
+            {% endfor %}
+          </select>
+          <div class="error-message" id="paymentError"></div>
+          <div class="payment-note" id="paymentNote">Please select your payment method.</div>
+        </div>
+
+        <!-- Address -->
+        <div class="payment-section">
+          <label for="address_select">Select Delivery Address</label>
+          <select id="address_select" name="address" required>
+            <option value="" disabled selected>Select your address</option>
+            {% for addr in user_addresses %}
+              <option value="{{ addr.id }}" {% if default_address and addr.id == default_address.id %}selected{% endif %}>
+                {{ addr.address_line_1 }}, {{ addr.city }}, {{ addr.state }}, {{ addr.pincode }}
+              </option>
+            {% endfor %}
+          </select>
+          <div class="error-message" id="addressError"></div>
+          <div class="payment-note" id="paymentNote"><a href="{% url 'address_create' %}">Add Address</a></div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" id="submitBtn">Place Order</button>
+      </form>
+
+    </section>
+
+    <!-- Right: Order Summary -->
+    <aside class="order-summary" aria-labelledby="summary-heading" role="complementary">
+      <h2 class="summary-title" id="summary-heading">Order Summary</h2>
+
+      <div class="summary-row">
+        <span>Product</span>
+        <span>{{ product.name }}</span>
+      </div>
+
+      <div class="summary-row">
+        <span>Unit Price</span>
+        <span>₹{{ product.price }}</span>
+      </div>
+
+      <div class="summary-row">
+        <span>Quantity</span>
+        <span id="summary-quantity">1</span>
+      </div>
+
+      <div class="summary-row" style="font-weight: 700; font-size: 1.1rem; margin-top: 1rem;">
+        <span>Total</span>
+        <span id="summary-total">₹{{ product.price }}</span>
+      </div>
+    </aside>
+
+  </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('checkoutForm');
+  const quantityInput = document.getElementById('quantity');
+  const paymentSelect = document.getElementById('payment_method');
+  const addressSelect = document.getElementById('address_select');
+  const submitBtn = document.getElementById('submitBtn');
+
+  const errors = {
+    quantity: document.getElementById('quantityError'),
+    payment_method: document.getElementById('paymentError'),
+    address: document.getElementById('addressError'),
+  };
+
+  // === Validation Functions ===
+  function validateQuantity() {
+    const value = parseInt(quantityInput.value);
+    if (!value || value < 1) {
+      errors.quantity.textContent = 'Quantity must be 1 or more.';
+      quantityInput.classList.add('input-error');
+      return false;
+    }
+    errors.quantity.textContent = '';
+    quantityInput.classList.remove('input-error');
+    return true;
+  }
+
+  function validatePaymentMethod() {
+    if (!paymentSelect.value) {
+      errors.payment_method.textContent = 'Select a payment method.';
+      paymentSelect.classList.add('input-error');
+      return false;
+    }
+    errors.payment_method.textContent = '';
+    paymentSelect.classList.remove('input-error');
+    return true;
+  }
+
+  function validateAddress() {
+    if (!addressSelect.value) {
+      errors.address.textContent = 'Select a delivery address.';
+      addressSelect.classList.add('input-error');
+      return false;
+    }
+    errors.address.textContent = '';
+    addressSelect.classList.remove('input-error');
+    return true;
+  }
+
+  function validateForm() {
+    const isQty = validateQuantity();
+    const isPay = validatePaymentMethod();
+    const isAddr = validateAddress();
+    return isQty && isPay && isAddr;
+  }
+
+  // === Order Summary Update ===
+  const summaryQty = document.getElementById('summary-quantity');
+  const summaryTotal = document.getElementById('summary-total');
+
+  // Convert string to float safely
+  const unitPrice = parseFloat("{{ product.price|floatformat:2 }}");
+
+  function updateSummary() {
+    const qty = parseInt(quantityInput.value) || 1;
+    const total = qty * unitPrice;
+    summaryQty.textContent = qty;
+    summaryTotal.textContent = `₹${total.toFixed(2)}`;
+  }
+
+  // === Event Listeners ===
+  quantityInput.addEventListener('input', () => {
+    validateQuantity();
+    updateSummary();
+  });
+
+  paymentSelect.addEventListener('change', validatePaymentMethod);
+  addressSelect.addEventListener('change', validateAddress);
+
+  form.addEventListener('submit', function (e) {
+    if (!validateForm()) {
+      e.preventDefault();
+    }
+  });
+
+  // Initial update (page load)
+  updateSummary();
+});
+</script>
+
+
+
+</body>
+</html>

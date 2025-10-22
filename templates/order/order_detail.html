@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Order Details | Organic Village Foods</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+
+<style>
+  /* Reset & base */
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Roboto', sans-serif;
+    background-color: #f7faf7;
+    color: #2f4f2f;
+    line-height: 1.6;
+  }
+  a {
+    color: #2e7d32;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+
+  /* Container */
+  .container {
+    max-width: 720px;
+    margin: 3rem auto;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(46, 125, 50, 0.15);
+    padding: 2.5rem 3rem;
+  }
+
+  /* Heading */
+  h1 {
+    font-weight: 700;
+    font-size: 2.25rem;
+    color: #27632a;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+  h2 {
+    font-weight: 600;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 3px solid #81c784;
+    padding-bottom: 0.3rem;
+  }
+
+  /* Order Items Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 2rem;
+  }
+  th, td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+  }
+  th {
+    background-color: #dcedc8;
+    color: #33691e;
+  }
+  tr:not(:last-child) td {
+    border-bottom: 1px solid #c5e1a5;
+  }
+
+  /* Total Row */
+  .total-row td {
+    font-weight: 700;
+    font-size: 1.15rem;
+    border-top: 2px solid #81c784;
+    padding-top: 1rem;
+  }
+
+  /* Address & Payment Sections */
+  .section {
+    background-color: #e8f5e9;
+    padding: 1.5rem 2rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.1);
+    margin-bottom: 2rem;
+  }
+  .section p {
+    margin: 0.3rem 0;
+  }
+
+  /* Status Badge */
+  .status-badge {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: white;
+    user-select: none;
+  }
+  .status-pending {
+    background-color: #fbc02d;
+    color: #5d4037;
+  }
+  .status-success {
+    background-color: #388e3c;
+  }
+  .status-failed {
+    background-color: #d32f2f;
+  }
+
+  /* Payment info blocks */
+  .payment-block {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #a5d6a7;
+  }
+  .payment-block:last-child {
+    border-bottom: none;
+  }
+
+  /* Label and Value */
+  .label {
+    font-weight: 600;
+    color: #27632a;
+  }
+  .value {
+    margin-left: 0.5rem;
+    font-weight: 400;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-block;
+    padding: 0.75rem 1.8rem;
+    background-color: #388e3c;
+    color: white;
+    border-radius: 50px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+    margin: 0 auto;
+    display: block;
+    max-width: 180px;
+  }
+  .btn:hover {
+    background-color: #2e7d32;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .container {
+      padding: 1.5rem 1.5rem;
+      margin: 1rem;
+    }
+    table th, table td {
+      padding: 0.5rem 0.5rem;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="container" role="main" aria-label="Order details">
+
+    <h1>Order #{{ order.order_number }}</h1>
+
+    <section aria-labelledby="order-items-title">
+      <h2 id="order-items-title">Items in Your Order</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col" style="text-align:center;">Quantity</th>
+            <th scope="col" style="text-align:right;">Unit Price</th>
+            <th scope="col" style="text-align:right;">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in order_items %}
+          <tr>
+            <td>{{ item.product.name }}</td>
+            <td style="text-align:center;">{{ item.quantity }}</td>
+            <td style="text-align:right;">₹{{ item.product.price }}</td>
+            <td style="text-align:right;">₹{{ item.get_total_price }}</td>
+          </tr>
+          {% endfor %}
+          <tr class="total-row">
+            <td colspan="3" style="text-align:right;">Total</td>
+            <td style="text-align:right;">₹{{ order.total_price }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="shipping-address-title" class="section">
+      <h2 id="shipping-address-title">Shipping Address</h2>
+      {% if order.address %}
+        <p><span class="label">Recipient:</span><span class="value">{{ order.address.full_name }}</span></p>
+        <p>{{ order.address.address_line_1 }}</p>
+        {% if order.address.address_line_2 %}
+        <p>{{ order.address.address_line_2 }}</p>
+        {% endif %}
+        <p>{{ order.address.city }}, {{ order.address.state }} - {{ order.address.pincode }}</p>
+        <p>{{ order.address.country }}</p>
+      {% else %}
+        <p style="color: #d32f2f;">Shipping address not available.</p>
+      {% endif %}
+    </section>
+
+    <section aria-labelledby="payment-details-title" class="section">
+      <h2 id="payment-details-title">Payment Details</h2>
+
+      {% for payment in order.payments.all %}
+        <div class="payment-block">
+          <p><span class="label">Payment Method:</span> <span class="value">{{ payment.method.name }}</span></p>
+
+          <p><span class="label">Status:</span> 
+            <span class="status-badge 
+              {% if payment.status == 'pending' %}status-pending{% elif payment.status == 'success' %}status-success{% else %}status-failed{% endif %}">
+              {{ payment.get_status_display }}
+            </span>
+          </p>
+
+          {% if payment.transaction_id %}
+            <p><span class="label">Transaction ID:</span> <span class="value">{{ payment.transaction_id }}</span></p>
+          {% endif %}
+          {% if payment.reference_id %}
+            <p><span class="label">Reference ID:</span> <span class="value">{{ payment.reference_id }}</span></p>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p>No payment information available.</p>
+      {% endfor %}
+    </section>
+
+    <section class="status" aria-live="polite" style="text-align:center; margin-bottom: 2rem;">
+      <p><strong>Order Status:</strong> {{ order.status|capfirst }}</p>
+    </section>
+
+    <a href="{% url 'orders_list' %}" class="btn" role="button" aria-label="Back to orders list">Back to My Orders</a>
+  </main>
+</body>
+</html>

@@ -1,0 +1,142 @@
+{% extends 'admin_dashboard/base.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title }}</title>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      padding: 2rem;
+      background: #fdfdfd;
+    }
+
+    .form-wrapper {
+      max-width: 700px;
+      margin: auto;
+      background: rgb(242, 242, 219);
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #FF9933;
+      border-bottom: 2px solid #138808;
+      padding-bottom: 0.5rem;
+    }
+
+    label {
+      font-weight: bold;
+      margin-top: 1rem;
+      display: block;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 0.6rem;
+      margin-top: 0.3rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .btn-submit {
+      background-color: #138808;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+
+    .btn-submit:hover {
+      background-color: #0f6606;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .form-wrapper {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="form-wrapper">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    
+    {% for field in form.visible_fields %}
+      <div class="form-group field-wrapper {% if field.name not in basic_fields %}hidden{% endif %}" 
+           data-payment-type="{{ field.name }}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+
+    <button type="submit" class="btn-submit">Save Payment Method</button>
+  </form>
+</div>
+<script>
+const paymentSelector = document.getElementById('id_name');
+const allFields = document.querySelectorAll('.form-group.field-wrapper');
+
+function toggleFields() {
+  const selected = paymentSelector.value;
+
+  // Define config fields for each method in JS (mirror your Python settings)
+  const PAYMENT_GATEWAY_CONFIG_FIELDS = {
+    "paypal": ["client_id", "client_secret", "redirect_base"],
+    "phonepe": ["merchant_id", "salt_key", "salt_index"],
+    "upi": ["upi_id", "qr_code_url"],
+    "razorpay": ["key_id", "key_secret"],
+    "cod": []
+  };
+
+  allFields.forEach(field => {
+    const name = field.getAttribute('data-payment-type');
+
+    // Always show the basic fields (name, display_name, is_active, sort_order)
+    if (['name', 'display_name', 'is_active', 'sort_order'].includes(name)) {
+      field.classList.remove('hidden');
+      return;
+    }
+
+    // Show only fields relevant to the selected payment method's config fields
+    if (PAYMENT_GATEWAY_CONFIG_FIELDS[selected] && PAYMENT_GATEWAY_CONFIG_FIELDS[selected].includes(name)) {
+      field.classList.remove('hidden');
+    } else {
+      field.classList.add('hidden');
+    }
+  });
+}
+
+paymentSelector.addEventListener('change', toggleFields);
+window.addEventListener('DOMContentLoaded', toggleFields);
+</script>
+
+
+</body>
+</html>
+{% endblock content %}
